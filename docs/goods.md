@@ -1,59 +1,43 @@
-# グッズ紹介 / STORESへの販売導線
+# ラストコール / STORESへの共通導線
 
-映画サイトは商品を紹介し、注文・決済・在庫・送料の管理はSTORESに任せます。
-独自カート、決済API、注文フォーム、個人情報の収集はありません。
-本変更は販売開始・本番公開を含みません。3商品とも準備中です。
+既存PR21を継続。日常使い3,000円（トート＋缶バッジ）、タオル3,500円（タオル＋缶バッジ）、応援5,500円（タオル＋トート＋缶バッジ）に更新。
+商品写真は未設定で「商品写真準備中」。ポスターなし。
 
-## 更新する場所
+注文・決済・在庫・送料はSTORESに任せる。映画サイトには独自カート・決済API・注文フォームを作らない。
+現在はSTORESアカウント・店舗URL・商品登録・決済が未確認で、3商品とも販売準備中。実受注不可。
 
-- `assets/goods-data.js`: 商品名、短い説明、実物写真、確認済みの仕様・価格表示、販売状態、商品URL。
-- `assets/goods.js`: 表示と外部リンクの検証。
-- `assets/goods.css`: 青白の写真枠・カード・スマホの配置。
-- `index.html#goods`: 見出しとSTORESでの購入案内。
+## YOLO SHOPとの役割
 
-## 写真が届いたら
+- 商品情報・正規URLの正本：[yolo-official PR19 / shop/catalog.js](https://github.com/hasu-bot/yolo-official/blob/feat/yolo-shop-shopify/shop/catalog.js)
+- 移行・在庫案・公開条件：[STORES移行記録](https://github.com/hasu-bot/yolo-official/blob/feat/yolo-shop-shopify/docs/stores-migration.md)
+- 登録用説明文：[商品原稿](https://github.com/hasu-bot/yolo-official/blob/feat/yolo-shop-shopify/docs/stores-products.md)
 
-1. 量産品の実物と一致する写真を `img/goods/` に置きます（WebP・AVIF・PNG・JPEG対応）。
-2. 対象商品の `photo` を `{ src: "/img/goods/tote.webp", alt: "確認済みの実物写真の説明" }` の形で設定します。
-3. 写真枠はPC 4:5、スマホ5:4。`object-fit: contain` で商品全体を切らずに表示します。
-4. 写真未設定・不正なパス・画像読込失敗時は「商品写真は準備中です」に戻ります。
+`index.html` はローカル `assets/goods-data.js` → 公式公開 `https://yolo-official.vercel.app/shop/catalog.js` → `assets/catalog-policy.js` → `assets/goods.js` の順に読む。
+公式データ取得に失敗した場合は、実URLなし・販売準備中のローカルデータを使用。ローカル側だけに購入URLを入れて販売開始しない。
+両サイトは同じ3商品の登録を使い、映画用の重複商品を作らない。初回公開は公式カタログを先に公開し、取得を確認してから映画サイトを公開する。
+JS無効時もセット名・価格と準備中表示が残る。
 
-過去のモックアップは商品写真として使用していません。現物の型番・寸法・色・デザインが確認できるまでは、古い制作仕様を商品詳細に転記しません。
+## 在庫と公開条件
 
-## STORES商品ページが完成したら
+構成品はタオル・トート・缶バッジ各20個。STORESフリーで自動共有減算を確認できないため、取り分け案7/7/6（合計20組、タオル13・トート13・缶バッジ20消費）を用意した。未承認・未適用。各セット20組を独立登録しない。
+サイトの検証は在庫サーバーの代わりにはならない。所有者が取り分け方式を確認後、STORESの有限在庫を設定する。
 
-1. 正しいショップのHTTPS URLを `storeOrigin` に設定します。末尾は `/`（または省略）、商品パス・クエリ・ハッシュは含めません。
-2. 各商品のSTORES商品URLを `productUrl` に設定します。確認済みショップと同じoriginの `/items/<商品ID>` のみ購入リンクになります。
-3. 商品の販売開始を確認したら、その商品の `status` を `"available"` に変更します。
-4. `priceText` は承認済み表示だけを設定します。未設定でも、STORESで価格を確認する案内を表示します。価格・在庫・送料・支払方法の最終情報はSTORES側です。
-5. 販売停止・完売時は `"sold-out"`、準備中へ戻すなら `"preparing"` にします。
+日本国内のみ、1注文送料・梱包料500円、無料条件・速達なし、注文から7日以内発送は承認済みで表示へ反映した。STORES設定は未実施。
+販売者住所・電話・返品条件・税表示と本番決済、注文送信前までの送料・在庫・総額の検証が残る。
+公式カタログで全releaseフラグ・確定した在庫計画・販売中状態・同一の正規店HTTPS商品URLが揃って初めてリンクを有効化する。URLだけでは販売開始しない。
 
-**URLだけ入力しても販売を開始しません。** `available` と有効な商品URL・ショップURLが揃った商品だけリンクが有効になります。HTTP、JavaScript、別ショップ、認証情報入り、ポート指定、商品パス欠損、クエリ・ハッシュ付きURLは拒否します。カスタムドメインの場合も、ショップの実在と管理権限を確認してから `storeOrigin` に登録してください。
+## 写真と検証
 
-3商品とも販売価格・現在庫・送料・商品URL・実物写真は未設定です。
-Tシャツなど他の商品は追加していません。
-
-## ローカル確認
-
-ビルド工程のない静的サイトです。Python等でリポジトリを配信します。
+実物写真が届いたら、両リポジトリの `img/goods/` に同じファイル名で保存し、正本カタログのphotoを設定する。許可するのはローカルWebP・AVIF・PNG・JPEGのみ。読込失敗は「商品写真準備中」に戻る。
+未確認の寸法・素材やモックアップを転用しない。
 
 ```bash
-python3 -m http.server 4177 --bind 127.0.0.1
+node --test tests/commerce.test.cjs
 node --check assets/goods-data.js
+node --check assets/catalog-policy.js
 node --check assets/goods.js
-node --check script.js
 git diff --check
 ```
 
-`tests/goods.browser.cjs` はPlaywrightが利用できる環境で実行します。
-`LAST_CALL_BASE_URL` でローカルURL、`LAST_CALL_EVIDENCE_DIR` で画面画像の保存先を指定できます。
-
-```bash
-npm install --no-save --package-lock=false playwright@1.61.1
-npx playwright install chromium
-node tests/goods.browser.cjs
-```
-
-商品URLの検証では架空の `lastcall-check.stores.jp/items/test-item` をブラウザ内のデータ差し替えにだけ使います。実ファイルに架空の商品URL・価格・仕様は書き込みません。外部通信は遮断し、テスト購入・注文送信はしません。
-
-最新本番 `c4e3db2` を基点に独立ブランチ `feat/stores-goods` で制作。既存の上映・ニュース・キャスト・ギャラリーには内容変更を加えていません。
+`tests/goods.browser.cjs` は既存Playwright回帰テストを新しいセットと公開条件へ更新したもの。今回の画面確認はin-app browserで行い、Playwrightスクリプトは実行していない。fixture内の架空URLは外部通信を遮断した検証専用で、公開カタログに含めない。
+既存の上映・ニュース・キャスト・ギャラリーには内容変更を加えていない。

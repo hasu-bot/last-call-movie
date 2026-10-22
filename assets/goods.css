@@ -60,3 +60,5 @@ a.goods-purchase:hover { background: var(--blue-deep); border-color: var(--blue-
   .goods-shopping-note { display: block; margin-top: 38px; padding-top: 22px; }
   .goods-note-label { margin-bottom: 10px; }
 }
+
+.goods-product-price { margin: 16px 0 0; color: var(--ink); font-size: 18px; font-weight: 700; }

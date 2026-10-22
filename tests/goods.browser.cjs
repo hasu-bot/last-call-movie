@@ -100,19 +100,21 @@ const copyData = () => JSON.parse(JSON.stringify(productionData));
     await noPurchase();
     checks.push("URL configured while preparing: still disabled");
     fixture.products[0].status = "available";
+    fixture.release = { storeVerified: true, checkoutVerified: true, salesTermsVerified: true };
+    fixture.inventoryPlan.status = "confirmed";
     await reload();
     assert.equal(await page.locator("#goods a.goods-purchase").count(), 1);
     const purchase = page.locator("#goods a.goods-purchase");
     assert.equal(await purchase.getAttribute("href"), fixture.products[0].productUrl);
     assert.equal(await purchase.getAttribute("target"), "_blank");
     assert.equal(await purchase.getAttribute("rel"), "noopener noreferrer");
-    assert.match(await purchase.getAttribute("aria-label"), /トートバッグ.*新しいタブ/);
-    assert.match(await page.locator("#goods-tote-status").textContent(), /価格はSTORES/);
+    assert.match(await purchase.getAttribute("aria-label"), /日常使いセット.*新しいタブ/);
+    assert.match(await page.locator("#goods-daily-status").textContent(), /3,000/);
     await purchase.focus();
     await page.keyboard.press("Tab");
     assert.notEqual(await page.evaluate(() => document.activeElement?.textContent), "オンライン販売 準備中");
     // Inspect the valid URL but never navigate to the external store or place an order.
-    checks.push("available + matching HTTPS item URL: link, external notice, missing-price fallback, keyboard focus");
+    checks.push("available + matching HTTPS item URL: link, external notice, approved price, keyboard focus");
 
     const invalidUrls = [null, "", "javascript:alert(1)", "http://lastcall-check.stores.jp/items/test-item", "https://other-check.stores.jp/items/test-item", "https://lastcall-check.stores.jp.evil.invalid/items/test-item", "https://lastcall-check.stores.jp/", "https://lastcall-check.stores.jp/items/", "https://lastcall-check.stores.jp/items/test-item?redirect=evil", "https://lastcall-check.stores.jp/items/test-item#redirect", "https://user:password@lastcall-check.stores.jp/items/test-item", "https://lastcall-check.stores.jp:444/items/test-item"];
     for (const url of invalidUrls) {
@@ -133,7 +135,7 @@ const copyData = () => JSON.parse(JSON.stringify(productionData));
     fixture.products[0].status = "sold-out";
     await reload();
     await noPurchase();
-    assert.equal(await page.locator('[data-product="tote"] button').textContent(), "現在販売していません");
+    assert.equal(await page.locator('[data-product="daily"] button').textContent(), "現在販売していません");
     checks.push("sold-out state: disabled, no false availability");
 
     fixture = copyData();
@@ -159,7 +161,7 @@ const copyData = () => JSON.parse(JSON.stringify(productionData));
     fixture.products[0].description = '<img src=x onerror="window.badInjection=true">';
     await reload();
     assert.equal(await page.evaluate(() => window.badInjection), undefined);
-    assert.match(await page.locator('[data-product="tote"] .goods-product-description').textContent(), /<img/);
+    assert.match(await page.locator('[data-product="daily"] .goods-product-description').textContent(), /<img/);
     checks.push("missing data notice + descriptions rendered as text");
 
     fixture = null;
@@ -176,7 +178,7 @@ const copyData = () => JSON.parse(JSON.stringify(productionData));
 
     const localLinks = await page.locator('a[href^="#"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")));
     for (const link of localLinks) assert.ok(await page.locator(link).count() > 0, `missing anchor ${link}`);
-    for (const url of ["/index.html", "/thanks.html", "/news/all-screenings-completed.html", "/news/amakusa-screening.html", "/news/official-site-and-kumamoto-reservation.html", "/styles.css", "/script.js", "/assets/goods.css", "/assets/goods.js", "/assets/goods-data.js"]) {
+    for (const url of ["/index.html", "/thanks.html", "/news/all-screenings-completed.html", "/news/amakusa-screening.html", "/news/official-site-and-kumamoto-reservation.html", "/styles.css", "/script.js", "/assets/goods.css", "/assets/goods.js", "/assets/goods-data.js", "/assets/catalog-policy.js"]) {
       assert.equal((await context.request.get(base + url)).status(), 200, url);
     }
     assert.deepEqual(errors, []);

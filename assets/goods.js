@@ -20,20 +20,8 @@
     return node;
   };
 
-  // A verified shop origin prevents a mistyped product URL from sending visitors
-  // to another seller. Custom domains may be added explicitly after verification.
   function purchaseUrl(product) {
-    if (product.status !== "available" || !text(data.storeOrigin) || !text(product.productUrl)) return null;
-    try {
-      const shop = new URL(data.storeOrigin);
-      const item = new URL(product.productUrl);
-      const safe = (url) => url.protocol === "https:" && !url.username && !url.password && !url.port;
-      if (!safe(shop) || !safe(item) || shop.pathname !== "/" || shop.search || shop.hash) return null;
-      if (item.origin !== shop.origin || item.search || item.hash || !/^\/items\/[a-zA-Z0-9_-]+\/?$/.test(item.pathname)) return null;
-      return item.href;
-    } catch {
-      return null;
-    }
+    return window.LastCallCommerce?.purchaseUrl(data, product) || null;
   }
 
   function photoUrl(photo) {
@@ -51,7 +39,7 @@
     mark.append(element("span", "goods-frame-wordmark", "LAST CALL"));
     mark.append(element("span", "goods-frame-type", product.label));
     frame.append(mark);
-    frame.append(element("span", "goods-photo-caption", "商品写真は準備中です"));
+    frame.append(element("span", "goods-photo-caption", "商品写真準備中"));
     return frame;
   }
 
@@ -59,6 +47,7 @@
   grid.replaceChildren(...data.products.map((product, index) => {
     const card = element("article", "goods-card");
     card.dataset.product = product.id;
+    card.id = product.id;
     const titleId = `goods-${product.id}-title`;
     card.setAttribute("aria-labelledby", titleId);
 
@@ -83,6 +72,7 @@
     const heading = element("h3", "goods-product-title", product.name);
     heading.id = titleId;
     body.append(label, heading, element("p", "goods-product-description", product.description));
+    if (text(product.priceText)) body.append(element("p", "goods-product-price", product.priceText));
     const specifications = Array.isArray(product.specifications) ? product.specifications.filter((item) => text(item)) : [];
     if (specifications.length) {
       const list = element("ul", "goods-specifications");
