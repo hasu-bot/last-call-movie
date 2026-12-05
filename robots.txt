@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://last-call-movie.vercel.app/sitemap.xml
+Sitemap: https://lastcall.creativeyolo.com/sitemap.xml
