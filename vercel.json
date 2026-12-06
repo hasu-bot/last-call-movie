@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path(.*)",
+      "has": [{ "type": "host", "value": "last-call-movie.vercel.app" }],
+      "destination": "https://lastcall.creativeyolo.com/:path",
+      "permanent": true
+    }
+  ]
+}

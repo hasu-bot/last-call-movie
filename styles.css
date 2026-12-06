@@ -1769,6 +1769,12 @@ dd {
   text-align: right;
 }
 
+.footer p a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .to-top {
   position: fixed;
   right: 26px;
