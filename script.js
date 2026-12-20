@@ -1,6 +1,5 @@
 const progress = document.querySelector("#progress");
 const toTop = document.querySelector("#toTop");
-const daysLeft = document.querySelector("#daysLeft");
 const siteHeader = document.querySelector("#siteHeader");
 const menuButton = document.querySelector("#menuButton");
 const siteNav = document.querySelector("#siteNav");
@@ -16,7 +15,7 @@ const characters = [
     name: "南 晴人",
     actor: "田川隼嗣",
     instagram: "https://www.instagram.com/shunji.kimagure/",
-    description: "思っていることほど、うまく言葉にできない。ギターを持ったときだけ、少しだけ正直になれる。",
+    description: "思っていることほど、うまく言葉にできない。ギターを手にすると、少しだけ素直になれる。",
     image: "/img/char-haruto.jpg"
   },
   {
@@ -40,7 +39,7 @@ const characters = [
     name: "日野 陽平",
     actor: "濱田敏生",
     instagram: "https://www.instagram.com/hayase.0924/",
-    description: "よく笑い、よく叩く。誰よりも音楽を楽しんでいるドラマー。",
+    description: "明るい性格で、バンドのムードメーカー。誰よりも楽しそうにドラムを叩く。",
     image: "/img/char-yohei.jpg"
   },
   {
@@ -91,20 +90,6 @@ const photoReelItems = [
   { image: "/img/filmstrip/film-17.jpg", alt: "カメラの前で打ち合わせる出演者" },
   { image: "/img/filmstrip/film-18.jpg", alt: "青空の下に集まった撮影チーム" }
 ];
-
-function setDaysLeft() {
-  const eventAt = new Date("2026-09-13T19:30:00+09:00");
-
-  // 上映開始を過ぎたら「あと0日」を出し続けず、カウントダウンごと隠す
-  if (eventAt.getTime() - Date.now() <= 0) {
-    daysLeft.closest(".countdown")?.remove();
-    return;
-  }
-
-  // 残り日数は時間差の切り上げではなく、日本時間の暦日の差で数える
-  const jstDay = (ms) => Math.floor((ms + 9 * 3_600_000) / 86_400_000);
-  daysLeft.textContent = String(jstDay(eventAt.getTime()) - jstDay(Date.now()));
-}
 
 function renderCharacters() {
   charactersRoot.replaceChildren(
@@ -221,7 +206,6 @@ function closeLightbox() {
 renderCharacters();
 renderGallery();
 renderPhotoReel();
-setDaysLeft();
 
 const observer = new IntersectionObserver(
   (entries) => {
